@@ -4,7 +4,11 @@ import { getDivisions } from "@/lib/data";
 import { PageHero } from "@/components/shared/section-header";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("Divisions", "Eight weight classes across men's and women's competition.", "/divisions");
+export const metadata: Metadata = pageMetadata(
+  "Divisions",
+  "Eight weight classes across men's and women's competition.",
+  "/divisions"
+);
 
 export default async function DivisionsPage() {
   const divisions = await getDivisions();
@@ -14,31 +18,47 @@ export default async function DivisionsPage() {
   return (
     <>
       <PageHero title="Divisions" subtitle="Eight weight classes. Eight paths to the throne." />
-      <section className="py-20">
+      <section className="section-space">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
           <DivisionGroup title="Men's Divisions" divisions={men} />
-          <DivisionGroup title="Women's Divisions" divisions={women} className="mt-16" />
+          <DivisionGroup title="Women's Divisions" divisions={women} className="mt-20" />
         </div>
       </section>
     </>
   );
 }
 
-function DivisionGroup({ title, divisions, className }: { title: string; divisions: Awaited<ReturnType<typeof getDivisions>>; className?: string }) {
+function DivisionGroup({
+  title,
+  divisions,
+  className,
+}: {
+  title: string;
+  divisions: Awaited<ReturnType<typeof getDivisions>>;
+  className?: string;
+}) {
   return (
     <div className={className}>
-      <h2 className="mb-8 font-display text-3xl tracking-widest text-foreground">{title}</h2>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <h2 className="mb-10 font-display text-3xl tracking-[0.15em] text-foreground md:text-4xl">
+        {title}
+      </h2>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {divisions.map((d) => (
           <Link
             key={d.id}
             href={`/divisions/${d.slug}`}
-            className="group border border-border bg-surface p-8 transition-all hover:border-gold/40"
+            className="panel panel-shine group relative overflow-hidden p-8"
             style={{ borderTopColor: d.accentColor, borderTopWidth: 3 }}
           >
-            <span className="text-3xl">{d.emoji}</span>
-            <h3 className="mt-4 font-display text-2xl tracking-widest text-foreground group-hover:text-gold">{d.name}</h3>
-            <p className="mt-2 text-xs uppercase tracking-wider text-muted-foreground">
+            <div
+              className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full opacity-20 blur-3xl transition-opacity group-hover:opacity-40"
+              style={{ background: d.accentColor }}
+            />
+            <span className="text-4xl">{d.emoji}</span>
+            <h3 className="mt-6 font-display text-3xl tracking-[0.12em] text-foreground transition-colors group-hover:text-gold">
+              {d.name}
+            </h3>
+            <p className="mt-3 text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
               {d.weightMin != null && d.weightMax != null
                 ? `${d.weightMin}-${d.weightMax}kg`
                 : d.weightMax != null
@@ -47,7 +67,10 @@ function DivisionGroup({ title, divisions, className }: { title: string; divisio
                     ? `${d.weightMin}kg+`
                     : ""}
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{d.description}</p>
+            <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{d.description}</p>
+            <p className="mt-6 text-[11px] uppercase tracking-[0.25em] text-gold opacity-0 transition-opacity group-hover:opacity-100">
+              Enter Division →
+            </p>
           </Link>
         ))}
       </div>

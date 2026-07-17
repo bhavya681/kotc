@@ -34,13 +34,15 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-manrope), system-ui, sans-serif;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6,
 .font-display {
   font-family: var(--font-bebas), system-ui, sans-serif;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-weight: 400;
 }
 
 ::selection {
@@ -48,14 +50,19 @@ h1, h2, h3, h4, h5, h6,
   color: var(--foreground);
 }
 
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .glass {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  background: color-mix(in srgb, var(--background) 70%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 .text-gradient-gold {
-  background: linear-gradient(135deg, #f5f5f5 0%, #d4af37 50%, #f5f5f5 100%);
+  background: linear-gradient(135deg, #f5f5f5 0%, #d4af37 45%, #f5e6a8 55%, #f5f5f5 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -63,15 +70,80 @@ h1, h2, h3, h4, h5, h6,
 
 .arena-grid {
   background-image:
-    radial-gradient(circle at center, color-mix(in srgb, var(--gold) 8%, transparent) 0%, transparent 70%),
-    linear-gradient(color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gold) 10%, transparent) 0%, transparent 55%),
+    linear-gradient(color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Premium sports panel */
+.panel {
+  position: relative;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 100%, transparent) 0%, var(--background) 100%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.panel:hover {
+  transform: translateY(-4px) scale(1.015);
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+  box-shadow:
+    0 20px 40px -20px rgba(0, 0, 0, 0.8),
+    0 0 0 1px color-mix(in srgb, var(--gold) 15%, transparent),
+    0 0 40px -10px color-mix(in srgb, var(--gold) 20%, transparent);
+}
+
+.panel-static:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.panel-shine::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    color-mix(in srgb, var(--gold) 6%, transparent) 50%,
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.panel:hover.panel-shine::before {
+  opacity: 1;
+}
+
+.nav-link {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 0;
+  background: var(--gold);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover::after,
+.nav-link[data-active="true"]::after {
+  width: 100%;
 }
 
 @keyframes pulse-gold {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+  50% { opacity: 0.55; }
 }
 
 .animate-pulse-gold {
@@ -79,14 +151,95 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @keyframes belt-rotate {
-  0% { transform: perspective(800px) rotateY(-8deg); }
-  50% { transform: perspective(800px) rotateY(8deg); }
-  100% { transform: perspective(800px) rotateY(-8deg); }
+  0% { transform: perspective(900px) rotateY(-12deg) rotateX(4deg); }
+  50% { transform: perspective(900px) rotateY(12deg) rotateX(2deg); }
+  100% { transform: perspective(900px) rotateY(-12deg) rotateX(4deg); }
 }
 
 .belt-3d {
-  animation: belt-rotate 6s ease-in-out infinite;
+  animation: belt-rotate 7s ease-in-out infinite;
   transform-style: preserve-3d;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.metal-shimmer {
+  background: linear-gradient(
+    90deg,
+    #8a8a8a 0%,
+    #f5f5f5 25%,
+    #d4af37 50%,
+    #f5f5f5 75%,
+    #8a8a8a 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+
+@keyframes spotlight {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.65; }
+}
+
+.spotlight {
+  animation: spotlight 5s ease-in-out infinite;
+}
+
+.img-zoom {
+  overflow: hidden;
+}
+
+.img-zoom img,
+.img-zoom > div {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel:hover .img-zoom img,
+.panel:hover .img-zoom > div,
+.group:hover .img-zoom img {
+  transform: scale(1.06);
+}
+
+.section-space {
+  padding-block: clamp(4rem, 10vw, 7.5rem);
+}
+
+.display-hero {
+  font-size: clamp(3.5rem, 12vw, 7.5rem);
+  line-height: 0.88;
+  letter-spacing: 0.04em;
+}
+
+.display-section {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.06em;
+}
+
+.display-card {
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .panel:hover {
+    transform: none;
+  }
 }
 
 .sr-only:not(:focus):not(:active) {

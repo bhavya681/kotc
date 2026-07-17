@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Event } from "@/types";
 import { formatDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/motion/reveal";
 
 function getTimeLeft(targetDate: string) {
   const diff = new Date(targetDate).getTime() - Date.now();
@@ -33,27 +34,46 @@ export function PPVCountdown({ event }: { event: Event }) {
   ];
 
   return (
-    <section className="border-y border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.3em] text-red">Upcoming PPV</p>
-            <h2 className="mt-2 font-display text-4xl tracking-widest text-foreground md:text-5xl">{event.name}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{event.subtitle}</p>
-            <p className="mt-1 text-sm text-gold">{formatDate(event.date)} — {event.venue}, {event.city}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/tickets"><Button>Buy Tickets</Button></Link>
-              <Link href={`/events/${event.slug}`}><Button variant="outline">Fight Card</Button></Link>
+    <section className="relative overflow-hidden border-y border-border bg-surface">
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-red/15 via-transparent to-gold/10" />
+      <div className="relative mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <Reveal>
+            <p className="text-[11px] font-medium uppercase tracking-[0.4em] text-red">Upcoming PPV</p>
+            <h2 className="mt-3 display-section font-display text-foreground">{event.name}</h2>
+            <p className="mt-3 text-sm text-muted-foreground md:text-base">{event.subtitle}</p>
+            <p className="mt-2 text-sm tracking-wide text-gold">
+              {formatDate(event.date)} — {event.venue}, {event.city}
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link href="/tickets">
+                <Button size="lg" className="tracking-[0.15em]">Buy Tickets</Button>
+              </Link>
+              <Link href={`/events/${event.slug}`}>
+                <Button variant="outline" size="lg" className="tracking-[0.15em]">Fight Card</Button>
+              </Link>
+              <Link href="/events">
+                <Button variant="ghost" size="lg" className="tracking-[0.15em]">Watch Live</Button>
+              </Link>
             </div>
-          </div>
-          <div className="grid grid-cols-4 gap-3">
-            {units.map((u) => (
-              <div key={u.label} className="border border-border bg-background p-4 text-center">
-                <p className="font-display text-4xl text-gold md:text-5xl">{String(u.value).padStart(2, "0")}</p>
-                <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{u.label}</p>
-              </div>
-            ))}
-          </div>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
+              {units.map((u) => (
+                <div
+                  key={u.label}
+                  className="border border-border bg-background/80 px-2 py-5 text-center backdrop-blur-sm sm:py-8"
+                >
+                  <p className="font-display text-3xl text-gold sm:text-5xl md:text-6xl">
+                    {String(u.value).padStart(2, "0")}
+                  </p>
+                  <p className="mt-2 text-[9px] uppercase tracking-[0.25em] text-muted-foreground sm:text-[10px]">
+                    {u.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
