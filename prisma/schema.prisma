@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Division {
+  id          String   @id
+  slug        String   @unique
+  name        String
+  emoji       String
+  gender      String
+  weightMin   Float?
+  weightMax   Float?
+  accentColor String
+  description String
+  fighters    Fighter[]
+  rankings    RankingEntry[]
+  championship Championship?
+}
+
+model Fighter {
+  id           String   @id
+  slug         String   @unique
+  name         String
+  nickname     String?
+  nationality  String
+  countryCode  String
+  weight       Float
+  height       String
+  reach        String
+  style        String
+  background   String
+  wins         Int
+  losses       Int
+  draws        Int      @default(0)
+  divisionId   String
+  division     Division @relation(fields: [divisionId], references: [id])
+  isChampion   Boolean  @default(false)
+  imageUrl     String?
+  bio          String
+  achievements String[]
+  social       Json?
+  rankings     RankingEntry[]
+  championship Championship?
+}
+
+model Championship {
+  id           String   @id
+  divisionId   String   @unique
+  division     Division @relation(fields: [divisionId], references: [id])
+  championId   String?  @unique
+  champion     Fighter? @relation(fields: [championId], references: [id])
+  reign        Int      @default(0)
+  defenses     Int      @default(0)
+}
+
+model Event {
+  id        String   @id
+  slug      String   @unique
+  name      String
+  subtitle  String
+  date      DateTime
+  venue     String
+  city      String
+  country   String
+  isPPV     Boolean  @default(false)
+  status    String
+  posterUrl String?
+  bouts     Bout[]
+}
+
+model Bout {
+  id           String  @id
+  eventId      String
+  event        Event   @relation(fields: [eventId], references: [id])
+  fighterAId   String
+  fighterBId   String
+  fighterASlug String
+  fighterBSlug String
+  fighterAName String
+  fighterBName String
+  isMainEvent  Boolean @default(false)
+  isCoMain     Boolean @default(false)
+  cardOrder    Int
+  weightClass  String
+  result       String?
+  winnerId     String?
+  method       String?
+  round        Int?
+}
+
+model RankingEntry {
+  id              String   @id
+  divisionId      String
+  division        Division @relation(fields: [divisionId], references: [id])
+  fighterId       String
+  fighter         Fighter  @relation(fields: [fighterId], references: [id])
+  rank            Int
+  isChampion      Boolean  @default(false)
+  movement        String
+  winStreak       Int      @default(0)
+  koStreak        Int      @default(0)
+  circleOutStreak Int      @default(0)
+}
+
+model Article {
+  id          String   @id
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String
+  category    String
+  publishedAt DateTime
+  imageUrl    String?
+  author      String
+}
+
+model MediaAsset {
+  id           String   @id
+  slug         String   @unique
+  title        String
+  type         String
+  thumbnailUrl String?
+  duration     String?
+  publishedAt  DateTime
+  category     String
+}
+
+model Product {
+  id          String  @id
+  slug        String  @unique
+  name        String
+  description String
+  price       Float
+  category    String
+  imageUrl    String?
+  featured    Boolean @default(false)
+}
+
+model Partner {
+  id      String  @id
+  name    String
+  logoUrl String?
+  tier    String
+}
+
+model HallOfFameEntry {
+  id          String   @id
+  slug        String   @unique
+  name        String
+  inductedAt  DateTime
+  division    String
+  achievement String
+  bio         String
+}
